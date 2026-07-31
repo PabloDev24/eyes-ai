@@ -127,14 +127,14 @@ class AssistantViewModelTest {
     }
 
     @Test
-    fun buttonIsDisabledWhileThinking() = runTest(mainDispatcherRule.dispatcher) {
+    fun robotInteractionIsDisabledWhileThinking() = runTest(mainDispatcherRule.dispatcher) {
         viewModel.onEvent(AssistantUiEvent.StartConversation)
         runCurrent()
         advanceTimeBy(ConversationTiming.LISTENING_MILLIS)
         runCurrent()
 
         assertEquals(AssistantStatus.Thinking, viewModel.uiState.value.status)
-        assertFalse(viewModel.uiState.value.isButtonEnabled)
+        assertFalse(viewModel.uiState.value.isInteractionEnabled)
     }
 
     @Test

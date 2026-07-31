@@ -115,7 +115,7 @@ class AssistantViewModel @Inject constructor(
                 status = status,
                 isConversationActive = true,
                 statusMessage = "Pensando...",
-                isButtonEnabled = false,
+                isInteractionEnabled = false,
                 connectionLabel = "Procesando",
             )
             AssistantStatus.Speaking -> AssistantUiState(
