@@ -8,10 +8,5 @@ object SpaceDimensions {
     val ScreenPaddingExpanded = 36.dp
     val PanelGapCompact = 8.dp
     val PanelGap = 16.dp
-    val ButtonHeightCompact = 52.dp
-    val ButtonHeight = 60.dp
-    val ButtonMaxWidth = 320.dp
-    val MinimumTouchTarget = 48.dp
     val RobotMaxWidth = 820.dp
-    val ContentMaxWidth = 1_560.dp
 }
