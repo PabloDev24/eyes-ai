@@ -2,11 +2,11 @@ package org.utl.idgs901.eyes_ai.presentation.assistant
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,10 +46,10 @@ fun AssistantScreen(
             expanded -> SpaceDimensions.ScreenPaddingExpanded
             else -> SpaceDimensions.ScreenPadding
         }
-        val panelWeight = when {
-            compact -> 0.43f
-            expanded -> 0.32f
-            else -> 0.36f
+        val panelWidth = when {
+            compact -> (maxWidth * 0.23f).coerceIn(140.dp, 210.dp)
+            expanded -> (maxWidth * 0.22f).coerceIn(240.dp, 300.dp)
+            else -> (maxWidth * 0.25f).coerceIn(210.dp, 270.dp)
         }
 
         FuturisticBackground()
@@ -60,25 +60,31 @@ fun AssistantScreen(
                 .padding(screenPadding),
             contentAlignment = Alignment.Center,
         ) {
-            Row(
+            RobotVisualSection(
+                status = uiState.status,
+                audioLevel = uiState.audioLevel,
+                compact = compact,
+                interactionEnabled = uiState.isInteractionEnabled,
+                onTap = {
+                    when (uiState.status) {
+                        AssistantStatus.Idle -> onEvent(AssistantUiEvent.StartConversation)
+                        AssistantStatus.Listening,
+                        AssistantStatus.Speaking,
+                        -> onEvent(AssistantUiEvent.StopConversation)
+                        AssistantStatus.Thinking -> Unit
+                        AssistantStatus.Error -> onEvent(AssistantUiEvent.Retry)
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+            AssistantControlPanel(
+                uiState = uiState,
+                compact = compact,
                 modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = SpaceDimensions.ContentMaxWidth),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AssistantControlPanel(
-                    uiState = uiState,
-                    onEvent = onEvent,
-                    compact = compact,
-                    modifier = Modifier.weight(panelWeight),
-                )
-                RobotVisualSection(
-                    status = uiState.status,
-                    audioLevel = uiState.audioLevel,
-                    compact = compact,
-                    modifier = Modifier.weight(1f - panelWeight),
-                )
-            }
+                    .align(Alignment.CenterStart)
+                    .width(panelWidth)
+                    .fillMaxHeight(),
+            )
         }
     }
 }
@@ -121,7 +127,7 @@ private fun ThinkingLandscapePreview() {
                 status = AssistantStatus.Thinking,
                 isConversationActive = true,
                 statusMessage = "Pensando...",
-                isButtonEnabled = false,
+                isInteractionEnabled = false,
                 connectionLabel = "Procesando",
             ),
             onEvent = {},

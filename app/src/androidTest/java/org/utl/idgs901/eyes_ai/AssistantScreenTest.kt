@@ -4,11 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -30,9 +28,11 @@ class AssistantScreenTest {
         setContent(AssistantUiState())
 
         composeRule.onNodeWithText("Listo para ayudarte").assertIsDisplayed()
-        composeRule.onNodeWithTag("conversation_button")
+        composeRule.onNodeWithText("Toca el robot para hablar").assertIsDisplayed()
+        composeRule.onNodeWithTag("robot_interaction")
             .assertIsDisplayed()
             .assertHasClickAction()
+        composeRule.onNodeWithTag("conversation_button").assertDoesNotExist()
         composeRule.onNodeWithTag("assistant_screen").assertIsDisplayed()
     }
 
@@ -57,24 +57,24 @@ class AssistantScreenTest {
             }
         }
 
-        composeRule.onNodeWithTag("conversation_button").performClick()
+        composeRule.onNodeWithTag("robot_interaction").performClick()
 
         composeRule.onNodeWithText("Te escucho...").assertIsDisplayed()
-        composeRule.onNodeWithText("Detener").assertIsDisplayed()
+        composeRule.onNodeWithText("Toca el robot para detener").assertIsDisplayed()
     }
 
     @Test
-    fun thinkingDisablesTheButton() {
+    fun thinkingDisablesRobotInteraction() {
         setContent(
             AssistantUiState(
                 status = AssistantStatus.Thinking,
                 statusMessage = "Pensando...",
-                isButtonEnabled = false,
+                isInteractionEnabled = false,
                 connectionLabel = "Procesando",
             ),
         )
 
-        composeRule.onNodeWithTag("conversation_button").assertIsNotEnabled()
+        composeRule.onNodeWithTag("robot_interaction").assertIsNotEnabled()
         composeRule.onNodeWithText("Procesando").assertIsDisplayed()
     }
 
@@ -89,8 +89,8 @@ class AssistantScreenTest {
             ),
         )
 
-        composeRule.onNodeWithTag("conversation_button")
-            .assert(hasText("Detener respuesta") or hasText("Detener"))
+        composeRule.onNodeWithText("Toca el robot para detener").assertIsDisplayed()
+        composeRule.onNodeWithTag("robot_interaction").assertHasClickAction()
         composeRule.onNodeWithTag("audio_waveform").assertIsDisplayed()
     }
 
@@ -104,14 +104,14 @@ class AssistantScreenTest {
             ),
         )
 
-        composeRule.onNodeWithText("Reintentar").assertIsDisplayed()
+        composeRule.onNodeWithText("Toca el robot para reintentar").assertIsDisplayed()
     }
 
     @Test
     fun primaryActionRemainsAvailableInCompactContent() {
         setContent(AssistantUiState())
 
-        composeRule.onNodeWithTag("conversation_button")
+        composeRule.onNodeWithTag("robot_interaction")
             .assertIsDisplayed()
             .assertHasClickAction()
     }
