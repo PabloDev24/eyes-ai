@@ -2,29 +2,121 @@
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path android:pathData="M31,63.928c0,0 6.4,-11 12.1,-13.1c7.2,-2.6 26,-1.4 26,-1.4l38.1,38.1L107,108.928l-32,-1L31,63.928z">
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+
+    <!-- Body and Torso with Gradients -->
+    <path android:pathData="M512,500c-140,0 -220,80 -220,180s80,240 220,240s220,-140 220,-240S652,500 512,500z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:endX="85.84757"
-                android:endY="92.4963"
-                android:startX="42.9492"
-                android:startY="49.59793"
+                android:startX="512"
+                android:startY="500"
+                android:endX="512"
+                android:endY="920"
                 android:type="linear">
-                <item
-                    android:color="#44000000"
-                    android:offset="0.0" />
-                <item
-                    android:color="#00000000"
-                    android:offset="1.0" />
+                <item android:offset="0" android:color="#F5F7FA"/>
+                <item android:offset="1" android:color="#B8C6DB"/>
             </gradient>
         </aapt:attr>
     </path>
+
+    <!-- Torso Detail Line -->
     <path
-        android:fillColor="#FFFFFF"
-        android:fillType="nonZero"
-        android:pathData="M65.3,45.828l3.8,-6.6c0.2,-0.4 0.1,-0.9 -0.3,-1.1c-0.4,-0.2 -0.9,-0.1 -1.1,0.3l-3.9,6.7c-6.3,-2.8 -13.4,-2.8 -19.7,0l-3.9,-6.7c-0.2,-0.4 -0.7,-0.5 -1.1,-0.3C38.8,38.328 38.7,38.828 38.9,39.228l3.8,6.6C36.2,49.428 31.7,56.028 31,63.928h46C76.3,56.028 71.8,49.428 65.3,45.828zM43.4,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2c-0.3,-0.7 -0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C45.3,56.528 44.5,57.328 43.4,57.328L43.4,57.328zM64.6,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2s-0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C66.5,56.528 65.6,57.328 64.6,57.328L64.6,57.328z"
-        android:strokeWidth="1"
-        android:strokeColor="#00000000" />
+        android:pathData="M340,730h344l-20,40H360z"
+        android:fillColor="#95A5A6"
+        android:fillAlpha="0.3"/>
+
+    <!-- Arms with soft shadowing -->
+    <path android:pathData="M270,550c-40,0 -70,60 -70,160s30,160 70,160s70,-60 70,-160S310,550 270,550z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="200"
+                android:startY="550"
+                android:endX="340"
+                android:endY="870"
+                android:type="linear">
+                <item android:offset="0" android:color="#FFFFFF"/>
+                <item android:offset="1" android:color="#BDC3C7"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M754,550c-40,0 -70,60 -70,160s30,160 70,160s70,-60 70,-160S794,550 754,550z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="684"
+                android:startY="550"
+                android:endX="824"
+                android:endY="870"
+                android:type="linear">
+                <item android:offset="0" android:color="#FFFFFF"/>
+                <item android:offset="1" android:color="#BDC3C7"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Head Main Shell -->
+    <path android:pathData="M512,80c-220,0 -280,80 -280,200s60,200 280,200s280,-80 280,-200S732,80 512,80z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="512"
+                android:startY="80"
+                android:endX="512"
+                android:endY="480"
+                android:type="linear">
+                <item android:offset="0" android:color="#FFFFFF"/>
+                <item android:offset="1" android:color="#E0E0E0"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Ears / Side Panels -->
+    <path android:pathData="M232,220c-30,0 -40,30 -40,60s10,60 40,60V220z" android:fillColor="#D1D8E0"/>
+    <path android:pathData="M792,220c30,0 40,30 40,60s-10,60 -40,60V220z" android:fillColor="#D1D8E0"/>
+
+    <!-- Dark Visor with Inner Glow -->
+    <path android:pathData="M512,160c-180,0 -220,50 -220,120s40,120 220,120s220,-50 220,-120S692,160 512,160z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="512"
+                android:startY="160"
+                android:endX="512"
+                android:endY="400"
+                android:type="linear">
+                <item android:offset="0" android:color="#2C3E50"/>
+                <item android:offset="1" android:color="#000000"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Eyes (Glow Effect) -->
+    <path android:pathData="M420,230c-40,0 -50,25 -50,45s10,40 50,40s50,-20 50,-40S460,230 420,230z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="420"
+                android:centerY="275"
+                android:gradientRadius="50"
+                android:type="radial">
+                <item android:offset="0" android:color="#81ECEC"/>
+                <item android:offset="1" android:color="#00CEC9"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M604,230c-40,0 -50,25 -50,45s10,40 50,40s50,-20 50,-40S644,230 604,230z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="604"
+                android:centerY="275"
+                android:gradientRadius="50"
+                android:type="radial">
+                <item android:offset="0" android:color="#81ECEC"/>
+                <item android:offset="1" android:color="#00CEC9"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Mouth (Happy) -->
+    <path
+        android:pathData="M482,340c0,0 10,20 30,20s30,-20 30,-20z"
+        android:fillColor="#81ECEC"/>
+
 </vector>
