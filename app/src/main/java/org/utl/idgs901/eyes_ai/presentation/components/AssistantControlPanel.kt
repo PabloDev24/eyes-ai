@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,25 +22,27 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.utl.idgs901.eyes_ai.domain.model.AssistantStatus
-import org.utl.idgs901.eyes_ai.presentation.assistant.AssistantUiEvent
 import org.utl.idgs901.eyes_ai.presentation.assistant.AssistantUiState
 import org.utl.idgs901.eyes_ai.ui.theme.ElectricCyan
 import org.utl.idgs901.eyes_ai.ui.theme.MutedText
-import org.utl.idgs901.eyes_ai.ui.theme.SpaceDimensions
 
 @Composable
 fun AssistantControlPanel(
     uiState: AssistantUiState,
-    onEvent: (AssistantUiEvent) -> Unit,
     compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val gap = if (compact) SpaceDimensions.PanelGapCompact else SpaceDimensions.PanelGap
+    val headerGap = if (compact) 18.dp else 24.dp
+    val waveformGap = if (compact) 26.dp else 34.dp
+    val hintGap = if (compact) 18.dp else 24.dp
+    val showWaveform = uiState.status == AssistantStatus.Listening ||
+        uiState.status == AssistantStatus.Speaking
+
     Column(
         modifier = modifier
             .fillMaxHeight()
             .padding(end = if (compact) 8.dp else 18.dp),
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.Top,
     ) {
         StatusIndicator(
             status = uiState.status,
@@ -50,9 +53,9 @@ fun AssistantControlPanel(
             text = "SPACE AI",
             color = ElectricCyan,
             style = if (compact) {
-                MaterialTheme.typography.titleLarge
+                MaterialTheme.typography.titleMedium
             } else {
-                MaterialTheme.typography.headlineMedium
+                MaterialTheme.typography.titleLarge
             },
             fontWeight = FontWeight.Bold,
             maxLines = 1,
@@ -61,12 +64,12 @@ fun AssistantControlPanel(
             Text(
                 text = "Asistente inteligente",
                 color = MutedText,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
             )
         }
 
-        Spacer(Modifier.height(gap))
+        Spacer(Modifier.height(headerGap))
         AnimatedContent(
             targetState = uiState.statusMessage,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -81,9 +84,9 @@ fun AssistantControlPanel(
                     MaterialTheme.colorScheme.onBackground
                 },
                 style = if (compact) {
-                    MaterialTheme.typography.titleMedium
+                    MaterialTheme.typography.bodyLarge
                 } else {
-                    MaterialTheme.typography.headlineMedium
+                    MaterialTheme.typography.titleLarge
                 },
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -91,46 +94,41 @@ fun AssistantControlPanel(
             )
         }
 
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(waveformGap))
 
         AnimatedVisibility(
-            visible = uiState.status == AssistantStatus.Listening ||
-                uiState.status == AssistantStatus.Speaking,
+            visible = showWaveform,
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
             AudioWaveform(
                 audioLevel = uiState.audioLevel,
-                modifier = Modifier.padding(bottom = gap),
+                modifier = Modifier.width(124.dp),
             )
         }
 
-        ConversationButton(
-            status = uiState.status,
-            enabled = uiState.isButtonEnabled,
-            compact = compact,
-            onClick = {
-                onEvent(
-                    when (uiState.status) {
-                        AssistantStatus.Idle -> AssistantUiEvent.StartConversation
-                        AssistantStatus.Listening,
-                        AssistantStatus.Speaking,
-                        -> AssistantUiEvent.StopConversation
-                        AssistantStatus.Thinking -> return@ConversationButton
-                        AssistantStatus.Error -> AssistantUiEvent.Retry
-                    },
-                )
+        if (showWaveform) {
+            Spacer(Modifier.height(hintGap))
+        }
+
+        Text(
+            text = interactionHint(uiState.status),
+            color = if (uiState.status == AssistantStatus.Error) {
+                MaterialTheme.colorScheme.error
+            } else {
+                ElectricCyan
             },
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            maxLines = 2,
         )
-
-        if (!compact) {
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = "Pulsa el botón y realiza tu pregunta",
-                color = MutedText,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 2,
-            )
-        }
     }
+}
+
+private fun interactionHint(status: AssistantStatus): String = when (status) {
+    AssistantStatus.Idle -> "Toca el robot para hablar"
+    AssistantStatus.Listening -> "Toca el robot para detener"
+    AssistantStatus.Thinking -> "Espera un momento"
+    AssistantStatus.Speaking -> "Toca el robot para detener"
+    AssistantStatus.Error -> "Toca el robot para reintentar"
 }

@@ -63,7 +63,7 @@ fun FuturisticBackground(
             ),
         )
 
-        val haloCenter = Offset(size.width * 0.73f, size.height * 0.5f)
+        val haloCenter = Offset(size.width * 0.5f, size.height * 0.5f)
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(

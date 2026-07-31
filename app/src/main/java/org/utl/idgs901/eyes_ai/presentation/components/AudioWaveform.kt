@@ -25,7 +25,7 @@ import org.utl.idgs901.eyes_ai.ui.theme.ElectricCyan
 fun AudioWaveform(
     audioLevel: Float,
     modifier: Modifier = Modifier,
-    barCount: Int = 9,
+    barCount: Int = 7,
 ) {
     val transition = rememberInfiniteTransition(label = "waveform")
     val phase by transition.animateFloat(
@@ -38,7 +38,7 @@ fun AudioWaveform(
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(38.dp)
+            .height(22.dp)
             .testTag("audio_waveform"),
     ) {
         val barWidth = size.width / (barCount * 2f - 1f)
