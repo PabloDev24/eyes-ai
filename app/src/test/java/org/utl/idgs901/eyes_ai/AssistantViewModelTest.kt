@@ -5,6 +5,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -20,10 +21,10 @@ import org.utl.idgs901.eyes_ai.domain.model.ConversationTiming
 import org.utl.idgs901.eyes_ai.domain.repository.AssistantRepository
 import org.utl.idgs901.eyes_ai.domain.usecase.ObserveAssistantStatusUseCase
 import org.utl.idgs901.eyes_ai.domain.usecase.SendQuestionUseCase
-import org.utl.idgs901.eyes_ai.domain.usecase.StartConversationUseCase
 import org.utl.idgs901.eyes_ai.domain.usecase.StopConversationUseCase
 import org.utl.idgs901.eyes_ai.presentation.assistant.AssistantUiEvent
 import org.utl.idgs901.eyes_ai.presentation.assistant.AssistantViewModel
+import org.utl.idgs901.eyes_ai.domain.speech.AssistantSpeechRecognizer
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AssistantViewModelTest {
@@ -31,15 +32,17 @@ class AssistantViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private lateinit var repository: FakeAssistantRepository
+    private lateinit var speechRecognizer: FakeAssistantSpeechRecognizer
     private lateinit var viewModel: AssistantViewModel
 
     @Before
     fun setUp() {
         repository = FakeAssistantRepository()
+        speechRecognizer = FakeAssistantSpeechRecognizer()
         viewModel = AssistantViewModel(
-            startConversationUseCase = StartConversationUseCase(repository),
             stopConversationUseCase = StopConversationUseCase(repository),
             sendQuestionUseCase = SendQuestionUseCase(repository),
+            speechRecognizer = speechRecognizer,
             observeAssistantStatusUseCase = ObserveAssistantStatusUseCase(repository),
         )
     }
@@ -65,12 +68,6 @@ class AssistantViewModelTest {
             viewModel.onEvent(AssistantUiEvent.StartConversation)
             runCurrent()
 
-            advanceTimeBy(ConversationTiming.LISTENING_MILLIS)
-            runCurrent()
-            assertEquals(AssistantStatus.Thinking, viewModel.uiState.value.status)
-
-            advanceTimeBy(ConversationTiming.THINKING_MILLIS)
-            runCurrent()
             assertEquals(AssistantStatus.Speaking, viewModel.uiState.value.status)
 
             advanceTimeBy(ConversationTiming.SPEAKING_MILLIS)
@@ -98,12 +95,12 @@ class AssistantViewModelTest {
         viewModel.onEvent(AssistantUiEvent.StartConversation)
         runCurrent()
 
-        assertEquals(1, repository.startCalls)
+        assertEquals(1, speechRecognizer.listenCalls)
     }
 
     @Test
     fun startFailureChangesToError() = runTest(mainDispatcherRule.dispatcher) {
-        repository.failOnStart = true
+        repository.failOnQuestion = true
 
         viewModel.onEvent(AssistantUiEvent.StartConversation)
         runCurrent()
@@ -114,23 +111,22 @@ class AssistantViewModelTest {
 
     @Test
     fun retryRecoversAValidState() = runTest(mainDispatcherRule.dispatcher) {
-        repository.failOnStart = true
+        repository.failOnQuestion = true
         viewModel.onEvent(AssistantUiEvent.StartConversation)
         runCurrent()
-        repository.failOnStart = false
+        repository.failOnQuestion = false
 
         viewModel.onEvent(AssistantUiEvent.Retry)
         runCurrent()
 
-        assertEquals(AssistantStatus.Listening, viewModel.uiState.value.status)
+        assertEquals(AssistantStatus.Speaking, viewModel.uiState.value.status)
         assertEquals(null, viewModel.uiState.value.errorMessage)
     }
 
     @Test
     fun robotInteractionIsDisabledWhileThinking() = runTest(mainDispatcherRule.dispatcher) {
+        repository.holdQuestion = true
         viewModel.onEvent(AssistantUiEvent.StartConversation)
-        runCurrent()
-        advanceTimeBy(ConversationTiming.LISTENING_MILLIS)
         runCurrent()
 
         assertEquals(AssistantStatus.Thinking, viewModel.uiState.value.status)
@@ -142,11 +138,7 @@ class AssistantViewModelTest {
         viewModel.onEvent(AssistantUiEvent.StartConversation)
         runCurrent()
 
-        repeat(18) {
-            advanceTimeBy(ConversationTiming.AUDIO_SAMPLE_MILLIS)
-            runCurrent()
-            assertTrue(viewModel.uiState.value.audioLevel in 0f..1f)
-        }
+        assertTrue(viewModel.uiState.value.audioLevel in 0f..1f)
     }
 
     @Test
@@ -171,13 +163,15 @@ private class FakeAssistantRepository : AssistantRepository {
     private val status = MutableStateFlow(AssistantStatus.Idle)
     var startCalls = 0
     var stopCalls = 0
-    var failOnStart = false
+    var failOnQuestion = false
+    var holdQuestion = false
+    val questionGate = CompletableDeferred<Unit>()
 
     override fun observeStatus(): Flow<AssistantStatus> = status.asStateFlow()
 
     override suspend fun startConversation() {
         startCalls++
-        if (failOnStart) error("Fallo simulado")
+        error("La simulación local ya no inicia conversaciones")
         status.value = AssistantStatus.Listening
         delay(ConversationTiming.LISTENING_MILLIS)
         status.value = AssistantStatus.Thinking
@@ -192,6 +186,21 @@ private class FakeAssistantRepository : AssistantRepository {
         status.value = AssistantStatus.Idle
     }
 
-    override suspend fun sendQuestion(question: String): Result<String> =
+    override suspend fun sendQuestion(question: String): Result<String> = if (failOnQuestion) {
+        Result.failure(IllegalStateException("Fallo simulado"))
+    } else {
+        if (holdQuestion) questionGate.await()
         Result.success("Respuesta simulada")
+    }
+}
+
+private class FakeAssistantSpeechRecognizer : AssistantSpeechRecognizer {
+    var listenCalls = 0
+
+    override suspend fun listen(): String {
+        listenCalls++
+        return "Pregunta de prueba"
+    }
+
+    override fun stop() = Unit
 }
